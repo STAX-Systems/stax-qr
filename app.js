@@ -35,6 +35,15 @@ let logoDataUrl = '';
 let previousQrLevel = qrLevelInput.value;
 const LICENSE_STORAGE_KEY = 'stax_qr_pro_unlocked';
 const LICENSE_SALT = 'STAX_OFFLINE_SECRET_SALT_V1';
+const STRIPE_CHECKOUT_URL = 'https://buy.stripe.com/28EfZagcS0pRayc5e31Nu00';
+
+function applyStripeCheckoutUrl() {
+    document.querySelectorAll('#stripe-checkout-link, #header-pro-unlock-btn').forEach(link => {
+        link.href = STRIPE_CHECKOUT_URL;
+    });
+}
+
+applyStripeCheckoutUrl();
 
 function isProUnlocked() {
     try {

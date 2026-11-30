@@ -12,7 +12,7 @@ STAX QR is an air-gapped, zero-telemetry bulk SVG QR code generator. It encodes 
 
 The checkout directory is still `stax-product-bulk-qr-code-generator`. The GitHub repository under `STAX-Systems` is `stax-qr` (renamed from `stax-product-bulk-qr-code-generator`, and no longer only the personal `woodyardae` remote). Fleet entity id: `stax-qr`.
 
-Registered tagline: standalone zero-dependency batch QR generator consumed by the Sweatshop storefront. Harvest maturity: working core (326 implementation LOC, 278 markup LOC, no test files harvested).
+Registered tagline: standalone zero-dependency batch QR generator consumed by SeeWhatSticks storefront. Harvest maturity: working core (326 implementation LOC, 278 markup LOC, no test files harvested).
 
 ## Audited Architecture & Runtime
 
@@ -26,7 +26,7 @@ Files:
 - `assets/` — generator assets
 - `README.md` — this document
 
-Catalog execution stack: browser utility using Web Crypto and HTML5 Canvas. Browser libraries are vendored and do not require network access at runtime. JSZip 3.10.1 is bundled for client-side PNG/SVG ZIP exports; its MIT license is included in `jszip.LICENSE.markdown`. The Sweatshop storefront consumes this utility as a decoupled browser tool (`consumes_utility`, client-side). Generation for the fastlane package is the Python build script, still with no harvested third-party imports.
+Catalog execution stack: browser utility using Web Crypto and HTML5 Canvas. Browser libraries are vendored and do not require network access at runtime. JSZip 3.10.1 is bundled for client-side PNG/SVG ZIP exports; its MIT license is included in `jszip.LICENSE.markdown`. SeeWhatSticks storefront consumes this utility as a decoupled browser tool (`consumes_utility`, client-side). Generation for the fastlane package is the Python build script, still with no harvested third-party imports.
 
 License posture in the fleet catalog: proprietary. The web tool is free to run. Paid SVG export is the commercial edge.
 
@@ -42,4 +42,4 @@ No HTTP routes, no clap CLI, and no JSON-RPC methods were harvested. The operato
 
 Air gap: payloads and SVG output stay in the browser profile or the local build directory. Zero telemetry means this package does not declare a collector, a webhook, or a phone-home URL.
 
-Proprietary boundary: the generator may be used as the free web tool. Bulk SVG export is the paid path named in the fleet license string. The Sweatshop may embed the utility. It does not absorb this repository's license. Do not add a runtime dependency that would force a network fetch at encode time.
+Proprietary boundary: the generator may be used as the free web tool. Bulk SVG export is the paid path named in the fleet license string. SeeWhatSticks may embed the utility. It does not absorb this repository's license. Do not add a runtime dependency that would force a network fetch at encode time.
