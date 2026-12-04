@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0b0e">
+    <meta name="author" content="Alan Woodyard">
+    <meta name="description" content="Batch QR codes in this browser. Payloads stay on this device. Pro SVG export is a one-time $4.99 unlock.">
     <title>STAX Bulk QR Code Generator</title>
     <link rel="stylesheet" href="style.css">
     <!-- Local libraries to be inlined by fastlane builder -->
@@ -21,15 +23,17 @@
                 <div>
                     <p class="eyebrow">STAX TOOLS / QR WORKBENCH</p>
                     <h1>Bulk QR Code Generator</h1>
-                    <p class="header-subtitle">Create, customize, and package QR codes in one private workspace.</p>
+                    <p class="header-subtitle">Create QR codes in this browser and download them on this device.</p>
+                    <p class="header-subtitle">Alan Woodyard</p>
                 </div>
-            </div>            <div class="header-meta">
+            </div>
+            <div class="header-meta">
                 <a href="https://buy.stripe.com/28EfZagcS0pRayc5e31Nu00" target="_blank" rel="noopener noreferrer" id="header-pro-unlock-btn" class="btn-header-pro" style="background:#059669; color:#ffffff; text-decoration:none; padding:6px 12px; border-radius:4px; font-weight:700; font-size:12px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; line-height:1;">
-                    ⚡ UNLOCK PRO ($4.99)
+                    Unlock Pro ($4.99)
                 </a>
-                <div class="privacy-badge" aria-label="100% in-browser and air-gapped">
+                <div class="privacy-badge" aria-label="Payloads stay on this device">
                     <span aria-hidden="true">🔒</span>
-                    <span>100% In-Browser &amp; Air-Gapped</span>
+                    <span>Payloads stay on this device</span>
                 </div>
             </div>
         </header>
@@ -93,10 +97,10 @@
                     <div class="field">
                         <label for="qrLevel">Error correction</label>
                         <select id="qrLevel">
-                            <option value="L">L · Low (7%)</option>
-                            <option value="M" selected>M · Medium (15%)</option>
-                            <option value="Q">Q · Quartile (25%)</option>
-                            <option value="H">H · High (30%)</option>
+                            <option value="L">L, low (7%)</option>
+                            <option value="M" selected>M, medium (15%)</option>
+                            <option value="Q">Q, quartile (25%)</option>
+                            <option value="H">H, high (30%)</option>
                         </select>
                     </div>
                     <div class="field">
@@ -114,7 +118,7 @@
                         </div>
                     </div>
                     <div class="field logo-field">
-                        <label for="logo-upload">Center logo <span class="helper-text">PNG, SVG, or WEBP · locks correction to H</span></label>
+                        <label for="logo-upload">Center logo <span class="helper-text">PNG, SVG, or WEBP. A logo locks correction to H.</span></label>
                         <input id="logo-upload" type="file" accept="image/png,image/svg+xml,image/webp,.png,.svg,.webp">
                         <div id="logoPreview" class="logo-preview" hidden>
                             <img id="logoThumbnail" alt="Center logo preview">
@@ -187,13 +191,13 @@
                 <button id="btn-close-modal" class="modal-close pro-modal-close" type="button" data-pro-dismiss aria-label="Close dialog">&times;</button>
             </div>
             <div class="modal-body">
-                <p>Unlock <strong>Vector SVG exports</strong> for infinite-resolution output and <strong>Avery 5160 print sheets</strong> with an auto-paginated layout.</p>
+                <p>Unlock vector SVG export for print-scale files and Avery 5160 sheets with one label per cell.</p>
                 <div class="price-banner">
                     <span class="price">$4.99</span>
-                    <span>One-time payment <i aria-hidden="true">·</i> Lifetime access <i aria-hidden="true">·</i> No subscriptions</span>
+                    <span>One-time payment. Lifetime access. No subscription.</span>
                 </div>
                 <a id="stripe-checkout-link" href="https://buy.stripe.com/28EfZagcS0pRayc5e31Nu00" target="_blank" rel="noopener noreferrer" class="btn-stripe">
-                    Unlock Lifetime Access · $4.99
+                    Unlock lifetime access ($4.99)
                 </a>
                 <form id="license-form" class="license-field">
                     <label for="license-key">License key or receipt code</label>
@@ -211,8 +215,6 @@
             </div>
         </div>
     </div>
-    <script src="../shared/storefront.js"></script>
-    <script src="../shared/payment.js"></script>
     <script type="module" src="app.js"></script>
 </body>
 </html>
