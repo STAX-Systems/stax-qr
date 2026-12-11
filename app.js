@@ -601,7 +601,7 @@ function updateBatchState() {
             else invalidCount++;
         }
     });
-    syncStatus.textContent = `${rows.length} row${rows.length === 1 ? '' : 's'} · ${readyCount} ready${invalidCount ? ` · ${invalidCount} invalid` : ''}`;
+    syncStatus.textContent = `${rows.length} row${rows.length === 1 ? '' : 's'}, ${readyCount} ready${invalidCount ? `, ${invalidCount} invalid` : ''}`;
     generateBtn.disabled = validationModeInput.value === 'strict' && invalidCount > 0;
     if (validationModeInput.value === 'strict' && invalidCount > 0) {
         setGenerationStatus(`Fix ${invalidCount} invalid payload${invalidCount === 1 ? '' : 's'} before generating.`, true);

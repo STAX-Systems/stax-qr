@@ -3,9 +3,10 @@ const fs = require('fs');
 const path = require('path');
 
 const HELP = `
-STAX // Bulk QR Code Generator CLI (batch prep)
-Reads newline-delimited payloads and validates the batch list.
-PNG/ZIP rendering remains in the browser build (offline canvas + JSZip).
+STAX bulk QR batch check
+Author: Alan Woodyard
+Reads newline-delimited payloads and reports the line count.
+PNG and ZIP rendering stays in the browser build.
 
 Usage: node cli.js <lines.txt> [-o report.txt]
 `;
@@ -23,9 +24,9 @@ function run() {
     `Source: ${input}`,
     `Valid lines: ${lines.length}`,
     '',
-    ...lines.map((l, i) => `${i + 1}. ${l.slice(0, 120)}${l.length > 120 ? '…' : ''}`),
+    ...lines.map((l, i) => `${i + 1}. ${l.slice(0, 120)}${l.length > 120 ? '...' : ''}`),
     '',
-    'Open templates/bulk-qr-code-generator/dist/BulkQRGenerator.html to render QR images.',
+    'Open dist/BulkQRGenerator.html to render QR images.',
   ].join('\n');
   const outFlag = args.indexOf('-o');
   if (outFlag !== -1 && args[outFlag + 1]) {

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="ogTitle ogDesc">
+  <title id="ogTitle">STAX Bulk QR Code Generator</title>
+  <desc id="ogDesc">Batch QR codes in this browser. Payloads stay on this device. Alan Woodyard.</desc>
+  <style>
+    svg {
+      --color-slate: #0B0F17;
+      --color-ground: #05070A;
+      --color-emerald: #10B981;
+      --color-emerald-highlight: #34D399;
+      --color-amber: #F59E0B;
+      --color-chalk: #F8FAFC;
+      --font-display: "Inter Variable", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    .slate { fill: var(--color-slate); }
+    .ground { fill: var(--color-ground); }
+    .emerald { fill: var(--color-emerald); }
+    .emerald-line { fill: none; stroke: var(--color-emerald); }
+    .emerald-hi { fill: var(--color-emerald-highlight); }
+    .amber { fill: var(--color-amber); }
+    .chalk { fill: var(--color-chalk); }
+    .display { font-family: var(--font-display); }
+    .mono { font-family: var(--font-mono); }
+  </style>
+  <rect class="slate" width="1200" height="630"/>
+  <rect class="amber" width="1200" height="8"/>
+  <rect class="emerald" y="8" width="8" height="622"/>
+  <rect class="ground" x="64" y="64" width="440" height="502"/>
+  <rect class="emerald-line" x="64" y="64" width="440" height="502" stroke-width="2"/>
+  <g id="qr-mark">
+    <g id="finder-tl">
+      <rect class="emerald" x="104" y="108" width="112" height="112"/>
+      <rect class="ground" x="124" y="128" width="72" height="72"/>
+      <rect class="emerald" x="140" y="144" width="40" height="40"/>
+    </g>
+    <g id="finder-tr">
+      <rect class="emerald" x="352" y="108" width="112" height="112"/>
+      <rect class="ground" x="372" y="128" width="72" height="72"/>
+      <rect class="emerald" x="388" y="144" width="40" height="40"/>
+    </g>
+    <g id="finder-bl">
+      <rect class="emerald" x="104" y="400" width="112" height="112"/>
+      <rect class="ground" x="124" y="420" width="72" height="72"/>
+      <rect class="emerald" x="140" y="436" width="40" height="40"/>
+    </g>
+    <g id="modules" class="chalk">
+      <rect x="236" y="128" width="28" height="28"/>
+      <rect x="276" y="128" width="28" height="28"/>
+      <rect x="316" y="128" width="28" height="28"/>
+      <rect x="236" y="176" width="28" height="28"/>
+      <rect x="316" y="176" width="28" height="28"/>
+      <rect x="124" y="248" width="28" height="28"/>
+      <rect x="164" y="248" width="28" height="28"/>
+      <rect x="236" y="248" width="28" height="28"/>
+      <rect x="276" y="248" width="28" height="28"/>
+      <rect x="356" y="248" width="28" height="28"/>
+      <rect x="396" y="248" width="28" height="28"/>
+      <rect x="124" y="296" width="28" height="28"/>
+      <rect x="204" y="296" width="28" height="28"/>
+      <rect x="276" y="296" width="28" height="28"/>
+      <rect x="356" y="296" width="28" height="28"/>
+      <rect x="436" y="296" width="28" height="28"/>
+      <rect x="236" y="344" width="28" height="28"/>
+      <rect x="316" y="344" width="28" height="28"/>
+      <rect x="396" y="344" width="28" height="28"/>
+      <rect x="236" y="420" width="28" height="28"/>
+      <rect x="276" y="420" width="28" height="28"/>
+      <rect x="356" y="420" width="28" height="28"/>
+      <rect x="436" y="420" width="28" height="28"/>
+      <rect x="276" y="468" width="28" height="28"/>
+      <rect x="356" y="468" width="68" height="28"/>
+    </g>
+    <rect class="amber" x="236" y="176" width="28" height="28"/>
+    <rect class="emerald-hi" x="396" y="176" width="28" height="28"/>
+  </g>
+  <text class="mono amber" x="560" y="168" font-size="20" letter-spacing="4">STAX TOOLS</text>
+  <text class="display chalk" x="560" y="268" font-size="76" font-weight="650">Bulk QR</text>
+  <text class="display chalk" x="560" y="348" font-size="52" font-weight="650">Code Generator</text>
+  <rect class="emerald" x="560" y="384" width="88" height="6"/>
+  <text class="mono chalk" x="560" y="444" font-size="24">Batch codes in this browser.</text>
+  <text class="mono emerald-hi" x="560" y="484" font-size="22">Payloads stay on this device.</text>
+  <text class="mono amber" x="560" y="548" font-size="20" letter-spacing="2">ALAN WOODYARD</text>
+</svg>
