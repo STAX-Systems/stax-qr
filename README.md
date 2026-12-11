@@ -2,7 +2,7 @@
 
 [![Namespace](https://img.shields.io/badge/namespace-STAX--Systems-1B4F72)](https://alanwoodyard.com)
 [![Stack](https://img.shields.io/badge/stack-Zero--dependency_SVG_QR-1A5276)](https://alanwoodyard.com)
-[![IP](https://img.shields.io/badge/IP-proprietary_%7C_paid_SVG_export-7B241C)](https://alanwoodyard.com)
+[![License](https://img.shields.io/badge/license-Apache--2.0-10B981)](./LICENSE)
 
 [Alan Woodyard](https://alanwoodyard.com)
 
@@ -23,7 +23,7 @@ The page has no package install step. The runtime files are in this folder.
 - `assets/` holds generator artwork.
 - `cli.js` checks a newline list of payloads. It does not draw codes. Usage: `node cli.js <lines.txt> [-o report.txt]`.
 
-SeeWhatSticks can embed the page. The license for this repository stays proprietary.
+SeeWhatSticks can embed the page.
 
 The web tool is free to run. Vector SVG export and Avery 5160 sheets are the $4.99 Pro path. The Stripe link lives in `index.html` and `app.js`. A key shaped `STAX-QR-PAYLOAD-CHECKSUM` is checked in the browser with Web Crypto. That check does not call Stripe.
 
@@ -39,3 +39,9 @@ There is no account in the page script. An optional `/stats/script.js` tag is se
 ## Boundaries
 
 Payloads and exported files stay in the browser profile, or in `dist/` after a local build. Do not add a runtime dependency that must be downloaded before a code can be encoded.
+
+## License
+
+The client-side generator source is Apache-2.0. Copyright 2026 Alan Woodyard. The optional Pro license key unlocks batch/commercial convenience features in the hosted app.
+
+`qrcode-generator.LICENSE` and `jszip.LICENSE.markdown` stay with those bundled files.

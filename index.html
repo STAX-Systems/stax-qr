@@ -6,7 +6,14 @@
     <meta name="theme-color" content="#0a0b0e">
     <meta name="author" content="Alan Woodyard">
     <meta name="description" content="Batch QR codes in this browser. Payloads stay on this device. Pro SVG export is a one-time $4.99 unlock.">
+    <meta property="og:title" content="STAX Bulk QR Code Generator">
+    <meta property="og:description" content="Batch QR codes in this browser. Payloads stay on this device. Pro SVG export is a one-time $4.99 unlock.">
+    <meta property="og:image" content="https://stax-product-bulk-qr-code-generator.pages.dev/og-image.svg">
+    <meta property="og:url" content="https://stax-product-bulk-qr-code-generator.pages.dev/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://stax-product-bulk-qr-code-generator.pages.dev/og-image.svg">
     <title>STAX Bulk QR Code Generator</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
     <!-- Local libraries to be inlined by fastlane builder -->
     <script src="jszip.min.js"></script>
@@ -160,8 +167,11 @@
         </main>
 
         <footer class="app-footer">
-            <span class="footer-mark" aria-hidden="true">STAX</span>
-            <span>Your payload data stays on this device. Nothing is sent to a server.</span>
+            <div class="footer-row">
+                <span class="footer-mark" aria-hidden="true">STAX</span>
+                <span>Your payload data stays on this device. Nothing is sent to a server.</span>
+            </div>
+            <span class="footer-license">The client-side generator source is Apache-2.0. The optional Pro license key unlocks batch/commercial convenience features in the hosted app.</span>
         </footer>
     </div>
 
