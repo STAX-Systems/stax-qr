@@ -12,6 +12,8 @@ The checkout folder is `stax-product-bulk-qr-code-generator`. The GitHub reposit
 
 Registered tagline: standalone batch QR generator used by the SeeWhatSticks storefront.
 
+Public page: https://seewhatsticks.tech/bulk-qr/
+
 ## Files and runtime
 
 The page has no package install step. The runtime files are in this folder.
