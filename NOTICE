@@ -1,0 +1,24 @@
+STAX Bulk QR Code Generator
+Copyright 2026 Alan Woodyard
+
+This product includes software developed by Alan Woodyard.
+The client-side generator source in this repository is licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+===============================================================================
+Third-Party Notices
+===============================================================================
+
+1. qrcode-generator (qrcode-generator.js, qrcode-generator-utf8.js)
+   Copyright (c) 2009, 2011 Kazuhiko Arase
+   License: MIT License
+   Full text: qrcode-generator.LICENSE
+
+   The word 'QR Code' is a registered trademark of DENSO WAVE INCORPORATED.
+
+2. JSZip (jszip.min.js)
+   Copyright (c) 2009-2016 Stuart Knightley, David Duponchel,
+   Franz Buchinger, António Afonso
+   License: Dual-licensed under MIT License or GPL version 3
+   Full text: jszip.LICENSE.markdown
+   (Used under the MIT License option in this distribution.)
