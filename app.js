@@ -26,8 +26,113 @@ const logoUploadInput = document.getElementById('logo-upload');
 const logoPreview = document.getElementById('logoPreview');
 const logoThumbnail = document.getElementById('logoThumbnail');
 const qrLevelHelper = document.querySelector('label[for="qrLevel"]');
+const csvImportInput = document.getElementById('csvImportInput');
+const labelPresetInput = document.getElementById('labelPreset');
+const averyStartOffsetInput = document.getElementById('averyStartOffset');
+const labelExportText = document.getElementById('labelExportText');
 const rawPasteModal = document.getElementById('rawPasteModal');
 const rawPasteInput = document.getElementById('rawPasteInput');
+
+const LABEL_PRESETS = Object.freeze({
+    'avery-5160': {
+        buttonLabel: 'Print Avery 5160 Sheet',
+        filename: 'qrcodes-avery-5160.pdf',
+        pageWidthPt: 612,
+        pageHeightPt: 792,
+        labelWidthPt: 189,
+        labelHeightPt: 72,
+        marginTopPt: 36,
+        marginLeftPt: 13.5,
+        pitchXPt: 198,
+        columns: 3,
+        rows: 10,
+        perSheet: 30
+    },
+    'thermal-4x6': {
+        buttonLabel: 'Export Thermal 4x6 PDF',
+        filename: 'qrcodes-thermal-4x6.pdf',
+        pageWidthPt: 288,
+        pageHeightPt: 432,
+        labelWidthPt: 270,
+        labelHeightPt: 414,
+        marginTopPt: 9,
+        marginLeftPt: 9,
+        pitchXPt: 270,
+        columns: 1,
+        rows: 1,
+        perSheet: 1
+    },
+    'thermal-2x1': {
+        buttonLabel: 'Export Thermal 2x1 PDF',
+        filename: 'qrcodes-thermal-2x1.pdf',
+        pageWidthPt: 144,
+        pageHeightPt: 72,
+        labelWidthPt: 135,
+        labelHeightPt: 63,
+        marginTopPt: 4.5,
+        marginLeftPt: 4.5,
+        pitchXPt: 135,
+        columns: 1,
+        rows: 1,
+        perSheet: 1
+    },
+    'thermal-2.25x1.25': {
+        buttonLabel: 'Export Thermal 2.25x1.25 PDF',
+        filename: 'qrcodes-thermal-2.25x1.25.pdf',
+        pageWidthPt: 162,
+        pageHeightPt: 90,
+        labelWidthPt: 153,
+        labelHeightPt: 81,
+        marginTopPt: 4.5,
+        marginLeftPt: 4.5,
+        pitchXPt: 153,
+        columns: 1,
+        rows: 1,
+        perSheet: 1
+    }
+});
+
+function getSelectedLabelPresetKey() {
+    const key = labelPresetInput ? labelPresetInput.value : 'avery-5160';
+    return Object.prototype.hasOwnProperty.call(LABEL_PRESETS, key) ? key : 'avery-5160';
+}
+
+function getAveryStartOffset() {
+    if (getSelectedLabelPresetKey() !== 'avery-5160') return 0;
+    const raw = averyStartOffsetInput ? Number.parseInt(averyStartOffsetInput.value, 10) : 0;
+    if (!Number.isFinite(raw)) return 0;
+    return Math.min(29, Math.max(0, raw));
+}
+
+function syncPrintSkipSlots() {
+    previewGrid.querySelectorAll('.print-skip-slot').forEach(node => node.remove());
+    const offset = getAveryStartOffset();
+    if (offset <= 0 || generatedQRs.length === 0) return;
+    const firstCard = previewGrid.querySelector('.qr-card');
+    if (!firstCard) return;
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < offset; index++) {
+        const slot = document.createElement('div');
+        slot.className = 'print-skip-slot';
+        slot.setAttribute('aria-hidden', 'true');
+        fragment.appendChild(slot);
+    }
+    previewGrid.insertBefore(fragment, firstCard);
+}
+
+function updateLabelPresetUi() {
+    const key = getSelectedLabelPresetKey();
+    const preset = LABEL_PRESETS[key];
+    document.body.dataset.labelPreset = key;
+    if (labelExportText) labelExportText.textContent = preset.buttonLabel;
+    if (averyStartOffsetInput) averyStartOffsetInput.disabled = key !== 'avery-5160';
+    syncPrintSkipSlots();
+}
+
+function stripUtf8Bom(text) {
+    const str = String(text == null ? '' : text);
+    return str.charCodeAt(0) === 0xFEFF ? str.slice(1) : str;
+}
 
 let generatedQRs = [];
 let logoImage = null;
@@ -232,12 +337,21 @@ function buildSvgFromMatrix(matrix, fgColor, bgColor, logo) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${matrix.length + 8} ${matrix.length + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${background}"/><path d="${path}" fill="${foreground}"/>${logoMarkup}</svg>`;
 }
 
-function buildAverySheetPdf(qrItems) {
+function buildAverySheetPdf(qrItems, startOffset = 0) {
+    return buildLabelSheetPdf(qrItems, 'avery-5160', startOffset);
+}
+
+function buildLabelSheetPdf(qrItems, presetKey = 'avery-5160', startOffset = 0) {
     if (!Array.isArray(qrItems) || qrItems.length === 0) {
         throw new Error('Generate at least one QR code before exporting a label sheet.');
     }
 
-    const pageCount = Math.ceil(qrItems.length / 30);
+    const preset = LABEL_PRESETS[presetKey] || LABEL_PRESETS['avery-5160'];
+    const safeOffset = preset.perSheet > 1
+        ? Math.min(preset.perSheet - 1, Math.max(0, Number.parseInt(startOffset, 10) || 0))
+        : 0;
+    const totalSlots = safeOffset + qrItems.length;
+    const pageCount = Math.ceil(totalSlots / preset.perSheet);
     const pageContents = [];
     const toRgb = color => {
         const match = /^#([0-9A-F]{6})$/i.exec(color || '');
@@ -273,26 +387,48 @@ function buildAverySheetPdf(qrItems) {
         return lines;
     };
 
+    const isThermalSingle = preset.perSheet === 1;
+
     for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
         const commands = ['q'];
-        const pageItems = qrItems.slice(pageIndex * 30, (pageIndex + 1) * 30);
-        pageItems.forEach((item, index) => {
-            const column = index % 3;
-            const row = Math.floor(index / 3);
-            const labelX = 13.5 + column * 198;
-            const labelBottom = 792 - 36 - (row + 1) * 72;
+        for (let slotIndex = 0; slotIndex < preset.perSheet; slotIndex++) {
+            const globalSlot = pageIndex * preset.perSheet + slotIndex;
+            const itemIndex = globalSlot - safeOffset;
+            if (itemIndex < 0 || itemIndex >= qrItems.length) continue;
+
+            const item = qrItems[itemIndex];
+            const column = slotIndex % preset.columns;
+            const row = Math.floor(slotIndex / preset.columns);
+            const labelX = preset.marginLeftPt + column * preset.pitchXPt;
+            const labelBottom = preset.pageHeightPt - preset.marginTopPt - (row + 1) * preset.labelHeightPt;
             const [bgR, bgG, bgB] = toRgb(item.bgColor || '#FFFFFF');
             const [fgR, fgG, fgB] = toRgb(item.fgColor || '#000000');
             const matrix = item.matrix || extractQRMatrix(item.canvas);
-            const qrSize = 50.4;
-            const qrX = labelX + 7.2;
-            const qrY = labelBottom + (72 - qrSize) / 2;
+
+            const isLargeThermal = isThermalSingle && preset.labelHeightPt > preset.labelWidthPt * 1.1;
+            let qrSize;
+            let qrX;
+            let qrY;
+            if (isLargeThermal) {
+                qrSize = Math.min(preset.labelWidthPt - 24, preset.labelHeightPt * 0.6);
+                qrX = labelX + (preset.labelWidthPt - qrSize) / 2;
+                qrY = labelBottom + preset.labelHeightPt - qrSize - 24;
+            } else if (isThermalSingle) {
+                qrSize = Math.min(preset.labelHeightPt - 8, preset.labelWidthPt * 0.42);
+                qrX = labelX + 4;
+                qrY = labelBottom + (preset.labelHeightPt - qrSize) / 2;
+            } else {
+                qrSize = 50.4;
+                qrX = labelX + 7.2;
+                qrY = labelBottom + (preset.labelHeightPt - qrSize) / 2;
+            }
+
             const totalModules = matrix.length + 8;
             const moduleSize = qrSize / totalModules;
             const maskModules = matrix.length * 0.2;
             const maskStart = (matrix.length - maskModules) / 2;
 
-            commands.push(`${bgR.toFixed(4)} ${bgG.toFixed(4)} ${bgB.toFixed(4)} rg ${labelX.toFixed(2)} ${labelBottom.toFixed(2)} 189 72 re f`);
+            commands.push(`${bgR.toFixed(4)} ${bgG.toFixed(4)} ${bgB.toFixed(4)} rg ${labelX.toFixed(2)} ${labelBottom.toFixed(2)} ${preset.labelWidthPt.toFixed(2)} ${preset.labelHeightPt.toFixed(2)} re f`);
             commands.push(`${fgR.toFixed(4)} ${fgG.toFixed(4)} ${fgB.toFixed(4)} rg`);
             matrix.forEach((matrixRow, matrixY) => matrixRow.forEach((dark, matrixX) => {
                 const underLogo = item.logo && matrixX >= maskStart && matrixX < maskStart + maskModules
@@ -310,20 +446,55 @@ function buildAverySheetPdf(qrItems) {
                 commands.push(`q ${maskSize.toFixed(3)} 0 0 ${maskSize.toFixed(3)} ${maskX.toFixed(3)} ${maskY.toFixed(3)} cm BI /W 48 /H 48 /CS /RGB /BPC 8 /F /ASCIIHexDecode ID\n${item.logo.pdfRgbHex}\n> EI Q`);
             }
 
-            const textX = labelX + 64.8;
-            const textY = labelBottom + 59;
-            const textWidth = labelX + 183 - textX;
+            let textX;
+            let textY;
+            let textWidth;
+            let textHeight;
+            let fontSize;
+            let lineHeight;
+            let maxChars;
+            let maxLines;
+            if (isLargeThermal) {
+                textX = labelX + 14;
+                textY = qrY - 22;
+                textWidth = preset.labelWidthPt - 28;
+                textHeight = Math.max(24, qrY - labelBottom - 10);
+                fontSize = 11;
+                lineHeight = 14;
+                maxChars = 34;
+                maxLines = 8;
+            } else if (isThermalSingle) {
+                textX = qrX + qrSize + 6;
+                textY = labelBottom + preset.labelHeightPt - 12;
+                textWidth = Math.max(24, labelX + preset.labelWidthPt - textX - 4);
+                textHeight = preset.labelHeightPt - 8;
+                fontSize = 6;
+                lineHeight = 7.5;
+                maxChars = 20;
+                maxLines = 6;
+            } else {
+                textX = labelX + 64.8;
+                textY = labelBottom + 59;
+                textWidth = labelX + 183 - textX;
+                textHeight = 62;
+                fontSize = 6;
+                lineHeight = 8;
+                maxChars = 30;
+                maxLines = 7;
+            }
+
             const textLines = [
-                ...wrapText(item.label || item.filename || 'QR Code', 30),
-                ...wrapText(item.value || '', 30)
-            ].slice(0, 7);
-            commands.push(`0 0 0 rg q ${textX.toFixed(2)} ${(labelBottom + 5).toFixed(2)} ${textWidth.toFixed(2)} 62 re W n BT /F1 6 Tf ${textX.toFixed(2)} ${textY.toFixed(2)} Td 8 TL`);
+                ...wrapText(item.label || item.filename || 'QR Code', maxChars),
+                ...wrapText(item.value || '', maxChars)
+            ].slice(0, maxLines);
+            const textBottom = Math.max(labelBottom + 4, textY - textHeight);
+            commands.push(`0 0 0 rg q ${textX.toFixed(2)} ${textBottom.toFixed(2)} ${textWidth.toFixed(2)} ${textHeight.toFixed(2)} re W n BT /F1 ${fontSize} Tf ${textX.toFixed(2)} ${textY.toFixed(2)} Td ${lineHeight} TL`);
             textLines.forEach((line, lineIndex) => {
                 if (lineIndex > 0) commands.push('T*');
                 commands.push(`(${pdfText(line)}) Tj`);
             });
             commands.push('ET Q');
-        });
+        }
         commands.push('Q');
         pageContents.push(commands.join('\n'));
     }
@@ -336,7 +507,7 @@ function buildAverySheetPdf(qrItems) {
     pageContents.forEach((content, index) => {
         const pageId = pageObjectIds[index];
         const contentId = pageId + 1;
-        objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`);
+        objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${preset.pageWidthPt} ${preset.pageHeightPt}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`);
         objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
     });
 
@@ -712,7 +883,8 @@ function detectPasteDelimiter(text, activeField) {
 }
 
 function parsePastedRows(text, activeField) {
-    const delimiter = detectPasteDelimiter(text, activeField);
+    const cleaned = stripUtf8Bom(text);
+    const delimiter = detectPasteDelimiter(cleaned, activeField);
     const records = [];
     let cells = [];
     let value = '';
@@ -729,10 +901,10 @@ function parsePastedRows(text, activeField) {
         }
         cells = [];
     };
-    for (let index = 0; index < text.length; index++) {
-        const character = text[index];
+    for (let index = 0; index < cleaned.length; index++) {
+        const character = cleaned[index];
         if (character === '"') {
-            if (quoted && text[index + 1] === '"') {
+            if (quoted && cleaned[index + 1] === '"') {
                 value += '"';
                 index++;
             } else {
@@ -741,7 +913,7 @@ function parsePastedRows(text, activeField) {
         } else if (!quoted && delimiter && character === delimiter) {
             pushCell();
         } else if (!quoted && (character === '\n' || character === '\r')) {
-            if (character === '\r' && text[index + 1] === '\n') index++;
+            if (character === '\r' && cleaned[index + 1] === '\n') index++;
             pushRow();
         } else {
             value += character;
@@ -790,6 +962,44 @@ document.getElementById('clearEmptyRowsBtn').addEventListener('click', () => {
 });
 document.getElementById('addRowBtn').addEventListener('click', () => addBatchRow('', '', 'label'));
 validationModeInput.addEventListener('change', updateBatchState);
+if (labelPresetInput) {
+    labelPresetInput.addEventListener('change', updateLabelPresetUi);
+}
+if (averyStartOffsetInput) {
+    averyStartOffsetInput.addEventListener('input', syncPrintSkipSlots);
+    averyStartOffsetInput.addEventListener('change', () => {
+        averyStartOffsetInput.value = String(getAveryStartOffset());
+        syncPrintSkipSlots();
+    });
+}
+if (csvImportInput) {
+    csvImportInput.addEventListener('change', async () => {
+        const file = csvImportInput.files && csvImportInput.files[0];
+        if (!file) return;
+        try {
+            const rawText = await file.text();
+            const cleanedText = stripUtf8Bom(rawText);
+            const records = parsePastedRows(cleanedText, 'payload');
+            if (records.length === 0) {
+                setGenerationStatus('No rows found in the selected CSV file.', true);
+                return;
+            }
+            const existingRows = getBatchRows();
+            const onlyBlankRow = existingRows.length === 1
+                && !existingRows[0].querySelector('.row-label').value.trim()
+                && !existingRows[0].querySelector('.row-payload').value.trim();
+            const startIndex = onlyBlankRow ? 0 : existingRows.length;
+            writePastedRows(records, startIndex);
+            setGenerationStatus(`Imported ${records.length} row${records.length === 1 ? '' : 's'} from ${file.name}.`);
+        } catch (err) {
+            console.error('Failed to import CSV file.', err);
+            setGenerationStatus(`Could not read the CSV file: ${err.message || 'Unknown error.'}`, true);
+        } finally {
+            csvImportInput.value = '';
+        }
+    });
+}
+updateLabelPresetUi();
 
 function openRawPaste() {
     rawPasteModal.hidden = false;
@@ -997,6 +1207,7 @@ generateBtn.addEventListener('click', () => {
 
     countDisplay.textContent = generatedQRs.length.toString();
     if (generatedQRs.length > 0) {
+        syncPrintSkipSlots();
         setExportButtonsDisabled(false);
         setGenerationStatus(`Generated ${generatedQRs.length} QR code${generatedQRs.length === 1 ? '' : 's'}.`);
     } else {
@@ -1070,10 +1281,12 @@ averyExportBtn.addEventListener('click', () => {
     if (!gateProFeature()) return;
     if (generatedQRs.length === 0) return;
     try {
-        const pdf = buildAverySheetPdf(generatedQRs);
-        downloadBlob(pdf, 'qrcodes-avery-5160.pdf');
+        const presetKey = getSelectedLabelPresetKey();
+        const preset = LABEL_PRESETS[presetKey];
+        const pdf = buildLabelSheetPdf(generatedQRs, presetKey, getAveryStartOffset());
+        downloadBlob(pdf, preset.filename);
     } catch (err) {
-        console.error('Failed to export Avery PDF.', err);
-        setGenerationStatus(`Could not export the Avery sheet: ${err.message || 'Unknown error.'}`, true);
+        console.error('Failed to export label sheet PDF.', err);
+        setGenerationStatus(`Could not export the label sheet: ${err.message || 'Unknown error.'}`, true);
     }
 });

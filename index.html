@@ -72,6 +72,10 @@
                         <button id="applyLabelsBtn" class="btn btn-secondary" type="button">Apply to All</button>
                     </div>
                     <div class="batch-options">
+                        <label class="btn btn-secondary file-import-btn" for="csvImportInput">
+                            Import CSV
+                            <input id="csvImportInput" class="sr-only" type="file" accept=".csv,text/csv">
+                        </label>
                         <button id="rawPasteBtn" class="btn btn-secondary" type="button">Raw Paste</button>
                         <button id="addRowBtn" class="btn btn-secondary" type="button">Add Row</button>
                         <button id="clearEmptyRowsBtn" class="btn btn-secondary" type="button">Clear Empty Rows</button>
@@ -127,6 +131,19 @@
                             <input type="text" id="bgColorText" value="#FFFFFF" aria-label="Background hex color">
                         </div>
                     </div>
+                    <div class="field">
+                        <label for="labelPreset">Label preset</label>
+                        <select id="labelPreset">
+                            <option value="avery-5160" selected>Avery 5160 (30 per sheet)</option>
+                            <option value="thermal-4x6">Thermal 4x6 in</option>
+                            <option value="thermal-2x1">Thermal 2x1 in</option>
+                            <option value="thermal-2.25x1.25">Thermal 2.25x1.25 in</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="averyStartOffset">Skip labels <span class="helper-text">Avery 5160 offset, 0 to 29</span></label>
+                        <input type="number" id="averyStartOffset" value="0" min="0" max="29" step="1">
+                    </div>
                     <div class="field logo-field">
                         <label for="logo-upload">Center logo <span class="helper-text">PNG, SVG, or WEBP. A logo locks correction to H.</span></label>
                         <input id="logo-upload" type="file" accept="image/png,image/svg+xml,image/webp,.png,.svg,.webp">
@@ -142,7 +159,7 @@
                     <button id="download-zip" class="btn btn-success" type="button" disabled>Download Free PNG Zip</button>
                     <div class="pro-actions">
                         <button id="btn-export-svg" class="btn btn-pro" type="button" disabled><span class="pro-badge">PRO</span><span class="pro-label">Export Vector SVG Zip</span></button>
-                        <button id="btn-export-avery" class="btn btn-pro" type="button" disabled><span class="pro-badge">PRO</span>Print Avery 5160 Sheet</button>
+                        <button id="btn-export-avery" class="btn btn-pro" type="button" disabled><span class="pro-badge">PRO</span><span id="labelExportText">Print Avery 5160 Sheet</span></button>
                     </div>
                 </div>
             </section>
